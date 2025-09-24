@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We Love Roti Prata - Cooking Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffd89b, #19547b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .game-title {
+            font-size: 3rem;
+            color: #d2691e;
+            text-shadow: 2px 2px 0 #f5deb3;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .game-subtitle {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background-color: #f5f5dc;
+            border-left: 5px solid #d2691e;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 0 10px 10px 0;
+            font-size: 1rem;
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .ingredient {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .ingredient:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .ingredient:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        #dough {
+            background: radial-gradient(circle at 30% 30%, #f5deb3, #c2a36b);
+            border: 3px solid #c2a36b;
+        }
+
+        #curry {
+            background: radial-gradient(circle at 30% 30%, #d2691e, #8b4513);
+            border: 3px solid #8b4513;
+            color: white;
+            display: none;
+        }
+
+        #pan {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle at 30% 30%, #555, #222);
+            border-radius: 50%;
+            border: 8px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: background 0.5s;
+        }
+
+        .pan-handle {
+            position: absolute;
+            width: 100px;
+            height: 20px;
+            background: #777;
+            border-radius: 10px;
+            top: 50%;
+            right: -90px;
+            transform: translateY(-50%);
+        }
+
+        .status-area {
+            margin: 30px 0;
+            min-height: 60px;
+        }
+
+        #status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d2691e;
+            padding: 15px;
+            background-color: #f9f3e9;
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 300px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .button {
+            background: linear-gradient(to bottom, #d2691e, #8b4513);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.4);
+            margin: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 69, 19, 0.6);
+        }
+
+        .button:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(139, 69, 19, 0.4);
+        }
+
+        #rotiNextBtn {
+            display: none;
+        }
+
+        .counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #d2691e;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .flames {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 20px;
+            background: radial-gradient(ellipse at center, #ff4500, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .cooking .flames {
+            opacity: 1;
+            animation: flicker 0.5s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.7; height: 20px; }
+            100% { opacity: 1; height: 25px; }
+        }
+
+        .completed {
+            animation: bounce 0.5s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffd700;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        @media (max-width: 600px) {
+            .game-title {
+                font-size: 2.2rem;
+            }
+            
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .ingredient, #pan {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="counter">1/3</div>
+        
+        <div class="game-header">
+            <h1 class="game-title">We Love Roti Prata</h1>
+            <p class="game-subtitle">Cook the perfect Roti Prata with curry!</p>
+        </div>
+        
+        <div class="instructions">
+            <p><strong>How to play:</strong> Drag the dough to the pan to cook it. Once cooked, add curry to complete your delicious Roti Prata!</p>
+        </div>
+        
+        <div class="game-area">
+            <div id="dough" class="ingredient" draggable="true">
+                <div>Dough</div>
+            </div>
+            
+            <div id="pan">
+                <div class="pan-handle"></div>
+                <div>Pan</div>
+                <div class="flames"></div>
+            </div>
+            
+            <div id="curry" class="ingredient" draggable="true">
+                <div>Curry</div>
+            </div>
+        </div>
+        
+        <div class="status-area">
+            <p id="status">Drag the dough to the pan to start cooking!</p>
+        </div>
+        
+        <button id="rotiNextBtn" class="button">Serve Roti Prata! 🍛</button>
+    </div>
+
+    <script>
+        let prataCooked = false;
+        let score = 0;
+
+        const dough = document.getElementById("dough");
+        const pan = document.getElementById("pan");
+        const curry = document.getElementById("curry");
+        const statusElement = document.getElementById("status");
+        const nextBtn = document.getElementById("rotiNextBtn");
+
+        // Add drag events for dough and curry
+        dough.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("item", "dough");
+            dough.style.opacity = "0.7";
+        });
+
+        dough.addEventListener("dragend", () => {
+            dough.style.opacity = "1";
+        });
+
+        curry.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("item", "curry");
+            curry.style.opacity = "0.7";
+        });
+
+        curry.addEventListener("dragend", () => {
+            curry.style.opacity = "1";
+        });
+
+        // Pan events
+        pan.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            pan.style.transform = "scale(1.05)";
+        });
+
+        pan.addEventListener("dragleave", () => {
+            pan.style.transform = "scale(1)";
+        });
+
+        pan.addEventListener("drop", (e) => {
+            e.preventDefault();
+            pan.style.transform = "scale(1)";
+            const item = e.dataTransfer.getData("item");
+
+            if (item === "dough" && !prataCooked) {
+                statusElement.innerText = "Cooking Roti Prata... 🔥";
+                pan.classList.add("cooking");
+                
+                // Cooking animation
+                setTimeout(() => {
+                    pan.style.background = "radial-gradient(circle at 30% 30%, #daa520, #b8860b)";
+                    pan.innerHTML = "<div class='pan-handle'></div><div>Roti Prata</div><div class='flames'></div>";
+                    prataCooked = true;
+                    statusElement.innerText = "Roti Prata cooked! Now add curry! 🍛";
+                    curry.style.display = "flex";
+                    dough.style.display = "none";
+                    pan.classList.remove("cooking");
+                    createParticles();
+                }, 2000);
+            }
+
+            if (item === "curry" && prataCooked) {
+                statusElement.innerText = "Roti Prata with Curry is ready! ✅";
+                pan.innerHTML = "<div class='pan-handle'></div><div>Roti Prata + Curry</div><div class='flames'></div>";
+                pan.style.color = "#000";
+                pan.classList.add("completed");
+                nextBtn.style.display = "inline-block";
+                curry.style.display = "none";
+                score = 100;
+                
+                // Update counter
+                document.querySelector('.counter').textContent = "3/3";
+                createParticles();
+            }
+        });
+
+        nextBtn.onclick = () => {
+            alert(`Congratulations! You've completed the Roti Prata game with a score of ${score}! 🎉`);
+            // Reset game after a delay
+            setTimeout(resetGame, 1000);
+        };
+
+        function resetGame() {
+            prataCooked = false;
+            score = 0;
+            dough.style.display = "flex";
+            curry.style.display = "none";
+            nextBtn.style.display = "none";
+            pan.style.background = "radial-gradient(circle at 30% 30%, #555, #222)";
+            pan.innerHTML = "<div class='pan-handle'></div><div>Pan</div><div class='flames'></div>";
+            pan.style.color = "white";
+            pan.classList.remove("completed");
+            statusElement.innerText = "Drag the dough to the pan to start cooking!";
+            document.querySelector('.counter').textContent = "1/3";
+        }
+
+        function createParticles() {
+            const particlesContainer = document.createElement('div');
+            particlesContainer.className = 'particles';
+            document.querySelector('.game-container').appendChild(particlesContainer);
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random position around the pan
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 100;
+                const x = pan.offsetLeft + pan.offsetWidth/2 + Math.cos(angle) * distance;
+                const y = pan.offsetTop + pan.offsetHeight/2 + Math.sin(angle) * distance;
+                
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                particlesContainer.appendChild(particle);
+                
+                // Animate particle
+                const animation = particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${Math.cos(angle) * 100}px, ${Math.sin(angle) * 100}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)'
+                });
+                
+                animation.onfinish = () => {
+                    particle.remove();
+                };
+            }
+            
+            // Remove particles container after animation
+            setTimeout(() => {
+                particlesContainer.remove();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
